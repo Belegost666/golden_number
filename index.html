@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L'Endurance Dorée</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --text-color: #ffffff;
+            --text-muted: #aaaaaa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--gold);
+            margin-top: 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+        }
+
+        .section {
+            margin-bottom: 25px;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            color: var(--gold-light);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            font-weight: bold;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+            padding-bottom: 5px;
+        }
+
+        /* Grilles de jeu */
+        .grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .grid-6 { grid-template-columns: repeat(3, 1fr); }
+        .grid-18 { grid-template-columns: repeat(3, 1fr); }
+
+        @media (min-width: 450px) {
+            .grid-6 { grid-template-columns: repeat(6, 1fr); }
+            .grid-18 { grid-template-columns: repeat(6, 1fr); }
+        }
+
+        /* Style des cases à gratter */
+        .ticket-box {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #434343, #262626);
+            border: 2px solid #555;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+            user-select: none;
+        }
+
+        .ticket-box:hover {
+            transform: scale(1.03);
+        }
+
+        .ticket-box.scratched {
+            background: #2a2a2a;
+            border-color: #333;
+            cursor: default;
+            transform: none;
+        }
+
+        .ticket-box.matched {
+            border-color: var(--gold);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.4);
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        /* Symboles de couverture */
+        .cover {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            transition: opacity 0.3s ease;
+        }
+        
+        .cover-pieces { background: linear-gradient(135deg, #ffd700, #b8860b); color: #fff; }
+        .cover-trefles { background: linear-gradient(135deg, #27ae60, #1e7e34); color: #fff; }
+        .cover-or { background: linear-gradient(135deg, #dfac16, #8a6405); color: #fff; font-weight: bold; }
+
+        .scratched .cover {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Contenu révélé */
+        .content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: opacity 0.3s, transform 0.3s;
+        }
+
+        .scratched .content {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .num {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .sub-text {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .matched .num { color: var(--gold); }
+        .matched .sub-text { color: var(--gold-light); font-weight: bold; }
+
+        /* Zone unique Chiffre d'Or */
+        .gold-center {
+            display: flex;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        .gold-box {
+            width: 80px;
+            height: 80px;
+        }
+
+        /* Tableau de bord des scores */
+        .dashboard {
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(212, 175, 55, 0.05);
+            border: 2px dashed var(--gold);
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .time-display {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--gold-light);
+            margin: 10px 0;
+        }
+
+        .verdict {
+            font-size: 1.2rem;
+            font-weight: bold;
+            min-height: 1.6rem;
+            margin-top: 10px;
+        }
+
+        .btn-restart {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: var(--gold);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.2s;
+            text-transform: uppercase;
+        }
+
+        .btn-restart:hover {
+            background: var(--gold-light);
+        }
+
+        .disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>L'Endurance Dorée</h1>
+
+    <!-- ÉTAPE 1 : NUMÉROS GAGNANTS -->
+    <div class="section">
+        <div class="section-title">1. Numéros Gagnants (Pièces)</div>
+        <div class="grid grid-6" id="winning-grid"></div>
+    </div>
+
+    <!-- ÉTAPE 2 : VOS NUMÉROS -->
+    <div class="section disabled" id="section-yours">
+        <div class="section-title">2. Vos Numéros (Trèfles)</div>
+        <div class="grid grid-18" id="player-grid"></div>
+    </div>
+
+    <!-- ÉTAPE 3 : CHIFFRE D'OR -->
+    <div class="section disabled" id="section-gold">
+        <div class="section-title">3. Le Chiffre d'Or (?)</div>
+        <div class="gold-center">
+            <div class="ticket-box gold-box" id="gold-box">
+                <div class="cover cover-or">?</div>
+                <div class="content">
+                    <div class="num" id="gold-num">-</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANNEAU DE RÉSULTATS -->
+    <div class="dashboard">
+        <div>Temps Accumulé :</div>
+        <div class="time-display"><span id="total-time">0</span> min</div>
+        <div class="verdict" id="verdict-text">Grattez les Numéros Gagnants pour commencer...</div>
+    </div>
+
+    <button class="btn-restart" onclick="initGame()">Nouveau Ticket</button>
+</div>
+
+<script>
+    // Variables de jeu
+    let winningNumbers = [];
+    let playerNumbers = [];
+    let goldNumber = 0;
+    
+    let scratchedWinnersCount = 0;
+    let scratchedPlayerCount = 0;
+    let totalMinutes = 0;
+    let isGoldScratched = false;
+
+    // Définition des probabilités pour les temps
+    function getRandomTime() {
+        const r = Math.random() * 100;
+        if (r < 35) return 1;  // 35%
+        if (r < 65) return 2;  // 30% (35 + 30)
+        if (r < 90) return 5;  // 25% (65 + 25)
+        return 10;             // 10%
+    }
+
+    // Génère un nombre unique entre 1 et 50 non présent dans un tableau
+    function getUniqueRandomNum(existingArray) {
+        let num;
+        do {
+            num = Math.floor(Math.random() * 50) + 1;
+        } while (existingArray.includes(num));
+        return num;
+    }
+
+    // Initialisation / Reset du Jeu
+    function initGame() {
+        winningNumbers = [];
+        playerNumbers = [];
+        scratchedWinnersCount = 0;
+        scratchedPlayerCount = 0;
+        totalMinutes = 0;
+        isGoldScratched = false;
+
+        document.getElementById('total-time').innerText = totalMinutes;
+        document.getElementById('verdict-text').innerText = "Grattez les 6 Numéros Gagnants...";
+        
+        // Activer/Désactiver les sections
+        document.getElementById('section-yours').classList.add('disabled');
+        document.getElementById('section-gold').classList.add('disabled');
+
+        // 1. Générer les 6 numéros gagnants uniques
+        for (let i = 0; i < 6; i++) {
+            winningNumbers.push(getUniqueRandomNum(winningNumbers));
+        }
+
+        // 2. Générer les 18 numéros des trèfles (le numéro peut se répéter ou non, mais restons sur du fun, uniques ici aussi pour le défi)
+        let tempPlayerNums = [];
+        for (let i = 0; i < 18; i++) {
+            let num = getUniqueRandomNum(tempPlayerNums);
+            tempPlayerNums.push(num);
+            playerNumbers.push({
+                num: num,
+                time: getRandomTime(),
+                matched: winningNumbers.includes(num)
+            });
+        }
+
+        // 3. Générer le Chiffre d'Or
+        goldNumber = Math.floor(Math.random() * 50) + 1;
+
+        // Rendu Visuel
+        renderGrids();
+    }
+
+    // Rendu des éléments HTML
+    function renderGrids() {
+        // Grille Gagnants
+        const winningGrid = document.getElementById('winning-grid');
+        winningGrid.innerHTML = '';
+        winningNumbers.forEach(num => {
+            const box = document.createElement('div');
+            box.className = 'ticket-box';
+            box.innerHTML = `<div class="cover cover-pieces">🪙</div><div class="content"><div class="num">${num}</div></div>`;
+            box.onclick = () => scratchWinner(box);
+            winningGrid.appendChild(box);
+        });
+
+        // Grille Joueur
+        const playerGrid = document.getElementById('player-grid');
+        playerGrid.innerHTML = '';
+        playerNumbers.forEach(item => {
+            const box = document.createElement('div');
+            box.className = 'ticket-box';
+            box.dataset.num = item.num;
+            box.innerHTML = `<div class="cover cover-trefles">🍀</div><div class="content"><div class="num">${item.num}</div><div class="sub-text">${item.time} min</div></div>`;
+            box.onclick = () => scratchPlayer(box, item);
+            playerGrid.appendChild(box);
+        });
+
+        // Box Or
+        const goldBox = document.getElementById('gold-box');
+        goldBox.className = 'ticket-box gold-box';
+        document.getElementById('gold-num').innerText = goldNumber;
+        goldBox.onclick = () => scratchGold();
+    }
+
+    // Logique de grattage de la zone 1
+    function scratchWinner(element) {
+        if (element.classList.contains('scratched')) return;
+        element.classList.add('scratched');
+        scratchedWinnersCount++;
+
+        if (scratchedWinnersCount === 6) {
+            document.getElementById('section-yours').classList.remove('disabled');
+            document.getElementById('verdict-text').innerText = "Révélez vos 18 numéros un par un...";
+        }
+    }
+
+    // Logique de grattage de la zone 2
+    function scratchPlayer(element, item) {
+        // Bloqué tant que l'étape 1 n'est pas finie
+        if (scratchedWinnersCount < 6 || element.classList.contains('scratched')) return;
+        
+        element.classList.add('scratched');
+        scratchedPlayerCount++;
+
+        if (item.matched) {
+            element.classList.add('matched');
+            totalMinutes += item.time;
+            document.getElementById('total-time').innerText = totalMinutes;
+            
+            // Mettre en surbrillance le numéro correspondant dans la zone Gagnante
+            highlightWinningNumber(item.num);
+        }
+
+        if (scratchedPlayerCount === 18) {
+            document.getElementById('section-gold').classList.remove('disabled');
+            document.getElementById('verdict-text').innerText = "Étape finale : Découvrez le Chiffre d'Or !";
+        }
+    }
+
+    // Met en valeur visuellement le numéro gagnant correspondant
+    function highlightWinningNumber(num) {
+        const boxes = document.querySelectorAll('#winning-grid .ticket-box');
+        boxes.forEach(box => {
+            if (parseInt(box.querySelector('.num').innerText) === num) {
+                box.classList.add('matched');
+            }
+        });
+    }
+
+    // Logique du Chiffre d'Or (Zone 3)
+    function scratchGold() {
+        if (scratchedPlayerCount < 18 || isGoldScratched) return;
+        
+        const goldBox = document.getElementById('gold-box');
+        goldBox.classList.add('scratched');
+        isGoldScratched = true;
+
+        const isGoldWinning = winningNumbers.includes(goldNumber);
+        const verdictText = document.getElementById('verdict-text');
+
+        if (isGoldWinning) {
+            goldBox.classList.add('matched');
+            highlightWinningNumber(goldNumber);
+            
+            // Règle spéciale : Multiplié par 5 et Droit de jouir
+            let finalTime = totalMinutes * 5;
+            document.getElementById('total-time').innerText = finalTime;
+            verdictText.style.color = "#d4af37";
+            verdictText.innerHTML = `🔥 <strong>CHIFFRE D'OR APPAREILLÉ !</strong><br>Tu as le droit de JOUIR, mais le temps est multiplié par 5 : <strong>${finalTime} minutes</strong> d'effort obligatoire !`;
+        } else {
+            verdictText.style.color = "#ffffff";
+            verdictText.innerHTML = `⏱️ <strong>Chiffre d'Or non valide.</strong><br>Pas de bonus orgasme immédiat. Tu dois tenir le temps standard : <strong>${totalMinutes} minutes</strong>.`;
+        }
+    }
+
+    // Lancement au chargement
+    window.onload = initGame;
+</script>
+
+</body>
+</html>
